@@ -154,7 +154,7 @@ class DataclassSerializer(rest_framework.serializers.Serializer, Generic[T]):
         if self.instance is not None:
             self.instance = self.update(self.instance, validated_data)
         else:
-            self.instance = self.create(validated_data)
+            pass
 
         assert self.instance is not None, (
             '`update()` or `create()` did not return an object instance.'
