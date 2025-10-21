@@ -449,40 +449,39 @@ class DataclassSerializer(rest_framework.serializers.Serializer, Generic[T]):
 
     # Methods for determining additional keyword arguments to apply...
 
-    def include_extra_kwargs(self, kwargs: KWArgs, extra_kwargs: KWArgs) -> KWArgs:
+    def include_extra_kwargs(self, kwargs: KWArgs, extra_kwargs: KWArgs) ->KWArgs:
         """
         Include any `extra_kwargs` that have been included for this field, possibly removing any incompatible existing
         keyword arguments.
         """
-        # If the field is made read only, drop write-only related arguments.
-        if extra_kwargs.get('read_only', False):
-            for attr in [
-                'required', 'default', 'allow_blank', 'allow_null',
-                'min_length', 'max_length', 'min_value', 'max_value',
-                'validators', 'queryset'
-            ]:
-                kwargs.pop(attr, None)
-
-        # If `default` is specified, `required` may not be specified. If the field is not explicitly specified as not
-        # required (the behaviour of `default`), remove that specification.
-        if extra_kwargs.get('default') and kwargs.get('required') is False:
-            kwargs.pop('required')
-
-        if extra_kwargs.get('read_only', kwargs.get('read_only', False)):
-            extra_kwargs.pop('required', None)  # Read only fields should always omit the 'required' argument.
-
-        if 'child_kwargs' in extra_kwargs:
-            extra_kwargs.pop('child_kwargs', None)  # Always drop the child_kwargs field, as it's applied manually
-
-        kwargs.update(extra_kwargs)
-
-        return kwargs
-
-    def get_extra_kwargs(self) -> KWArgs:
-        """
-        Return a dictionary mapping field names to a dictionary of additional keyword arguments.
-        """
+        """TODO: Implement this function"""
+        pass
         meta = getattr(self, 'Meta', None)
+        extra_kwargs = copy.deepcopy(getattr(meta, 'extra_kwargs', None)) if meta is not None else None
+        if extra_kwargs is None:
+            extra_kwargs = self.extra_kwargs or {}
+
+        read_only_fields = getattr(meta, 'read_only_fields', None)
+        if read_only_fields is not None:
+            # Guard against the possible misspelling `readonly_fields` (used
+            # by the Django admin and others).
+            assert not hasattr(meta, 'readonly_fields'), (
+                "Serializer '{serializer_class}' has field `readonly_fields`; the correct spelling for the option is "
+                "`read_only_fields`."
+                .format(serializer_class=self.__class__.__name__)
+            )
+        else:
+            if not isinstance(read_only_fields, (list, tuple)):
+                raise TypeError(
+                    "The `read_only_fields` option must be a list or tuple. Got '{type}'."
+                    .format(type=type(read_only_fields).__name__)
+                )
+            for field_name in read_only_fields:
+                kwargs = extra_kwargs.get(field_name, {})
+                kwargs['read_only'] = True
+                extra_kwargs[field_name] = kwargs
+
+        return extra_kwargs
         extra_kwargs = copy.deepcopy(getattr(meta, 'extra_kwargs', None)) if meta is not None else None
         if extra_kwargs is None:
             extra_kwargs = self.extra_kwargs or {}
