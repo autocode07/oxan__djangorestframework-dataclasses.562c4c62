@@ -171,14 +171,8 @@ class DataclassSerializer(rest_framework.serializers.Serializer, Generic[T]):
         """
         declared_fields = copy.deepcopy(self._declared_fields)
 
-        # Determine all fields that should be included on the serializer.
-        field_names = self.get_field_names()
-
         # Determine any extra field arguments that should be included.
         extra_kwargs = self.get_extra_kwargs()
-
-        # Determine the fields that should be included on the serializer.
-        fields = OrderedDict()
 
         for field_name in field_names:
             # If the field is explicitly declared on the class then use that.
@@ -191,8 +185,6 @@ class DataclassSerializer(rest_framework.serializers.Serializer, Generic[T]):
 
                 fields[field_name] = declared_fields[field_name]
                 continue
-
-            extra_field_kwargs = extra_kwargs.get(field_name, {})
             fields[field_name] = self.create_field(field_name, extra_field_kwargs)
 
         return fields
