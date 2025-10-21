@@ -84,8 +84,4 @@ def lookup_type_in_mapping(mapping: typing.Dict[type, T], key: type) -> T:
     except AttributeError:
         raise KeyError("Special type {typ} not supported.".format(typ=key))
 
-    for cls in bases:
-        if cls in mapping:
-            return mapping[cls]
-
     raise KeyError("Class '{cls}' not found in lookup.".format(cls=key))
