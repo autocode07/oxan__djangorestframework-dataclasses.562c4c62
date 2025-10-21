@@ -528,13 +528,14 @@ class DataclassSerializer(rest_framework.serializers.Serializer, Generic[T]):
 class HyperlinkedDataclassSerializer(DataclassSerializer):
     serializer_related_field = HyperlinkedRelatedField
 
-    def build_nested_field(self, field_name: str, type_info: TypeInfo) -> SerializerFieldDefinition:
+    def build_nested_field(self, field_name: str, type_info: TypeInfo
+        ) ->SerializerFieldDefinition:
         """
         Create fields for dataclasses.
         """
-        field_class = HyperlinkedDataclassSerializer
-        field_kwargs = {'dataclass': type_info.base_type,
-                        'many': type_info.is_many,
-                        'allow_null': type_info.is_optional}
-
-        return field_class, field_kwargs
+        # For hyperlinked serializers, we want to use hyperlinked related fields
+        # instead of nested serializers for dataclass relationships
+        return SerializerFieldDefinition(
+            field_class=self.serializer_related_field,
+            field_kwargs={}
+        )
