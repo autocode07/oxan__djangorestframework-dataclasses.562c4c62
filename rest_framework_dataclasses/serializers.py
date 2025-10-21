@@ -76,25 +76,6 @@ class DataclassSerializer(rest_framework.serializers.Serializer, Generic[T]):
 
     @cached_property
     def dataclass_definition(self) -> DataclassDefinition:
-        # Determine the dataclass that we should operate on.
-        if self.dataclass:
-            assert not hasattr(self, 'Meta'), (
-                "Class '{serializer_class}' may not have `Meta` attribute when instantiated with `dataclass` parameter."
-                .format(serializer_class=self.__class__.__name__)
-            )
-
-            dataclass_type = self.dataclass
-        else:
-            assert hasattr(self, 'Meta'), (
-                "Class '{serializer_class}' missing `Meta` attribute."
-                .format(serializer_class=self.__class__.__name__)
-            )
-            assert hasattr(self.Meta, 'dataclass'), (
-                "Class '{serializer_class}' missing `Meta.dataclass` attribute."
-                .format(serializer_class=self.__class__.__name__)
-            )
-
-            dataclass_type = self.Meta.dataclass
 
         # Make sure we're dealing with an actual dataclass.
         if not dataclasses.is_dataclass(dataclass_type):
