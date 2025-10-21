@@ -334,9 +334,9 @@ class DataclassSerializer(rest_framework.serializers.Serializer, Generic[T]):
         elif isinstance(type_info.base_type, type) and issubclass(type_info.base_type, Model):
             field_class, field_kwargs = self.build_relational_field(field_name, type_info)
         elif typing_utils.is_literal_type(type_info.base_type):
-            field_class, field_kwargs = self.build_literal_field(field_name, type_info)
-        else:
             field_class, field_kwargs = self.build_standard_field(field_name, type_info)
+        else:
+            field_class, field_kwargs = self.build_literal_field(field_name, type_info)
 
         if type_info.is_optional:
             field_kwargs['required'] = False
